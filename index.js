@@ -1,26 +1,32 @@
 const fs = require('fs');
 
-// Step 1: Read and parse input.json
+// read and parse the json input file
 const rawData = fs.readFileSync('input2.json');
 const data = JSON.parse(rawData);
 
 console.log("Parsed Input:");
 console.log(JSON.stringify(data, null, 4));
 
-// Step 2: Decode Y values
+// Decode Y values
 const decodedY = [];
 
 function parseBigIntFromBase(valueStr, base) {
     let result = 0n;
     const baseBigInt = BigInt(base);
 
-    for (const char of valueStr) {
-        const digit = BigInt(parseInt(char, 36)); // 0-9, a-z
-        result = result * baseBigInt + digit;
+    for (const char of valueStr.toLowerCase()) {
+        let digit = parseInt(char, 36);
+
+        if (isNaN(digit) || digit >= base) {
+            throw new Error(`Invalid digit '${char}' for base ${base}`);
+        }
+
+        result = result * baseBigInt + BigInt(digit);
     }
 
     return result;
 }
+
 
 for (const key in data) {
     if (key === "keys") continue;
@@ -59,10 +65,10 @@ function lagrangeInterpolationAtZero(points) {
 
     return secret;
 }
-// Step 3: Calculate the secret using Lagrange interpolation
+
 const secret = lagrangeInterpolationAtZero(decodedY);
 console.log("Secret:", secret.toString());
-// Step 4: Write the secret to output.json
+
 const outputData = { secret: secret.toString() };
 fs.writeFileSync('output.json', JSON.stringify(outputData, null, 4));
 console.log("Secret written to output.json");
